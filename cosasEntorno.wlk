@@ -19,6 +19,10 @@ class Imagen {
 
     method chocar(personaje){}
 
+    method puedeInteractuar(personaje) {
+        return true
+    }
+
 }   
 
 class Pino inherits Imagen {

@@ -51,6 +51,10 @@ class Energia inherits Imagen{
         self.remover()
         }
     }
+    
+    override method puedeInteractuar(personaje) {
+        return personaje.puedeAumentar()
+    }
 }
 
 class Manzana inherits Energia {

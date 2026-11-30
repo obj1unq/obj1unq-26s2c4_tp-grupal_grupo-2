@@ -148,14 +148,16 @@ class Guerrero inherits Personaje {
   }
 
   //Interactua con objetos en la misma posicion que el personaje guerrero
+  
   method interactuar() {
     const objetos = game.getObjectsIn(position)
-    const objetosAtravesables = objetos.filter({ objeto => objeto.esAtravesable() })
+    const objetosAtravesables = objetos.filter({ objeto =>
+        objeto.esAtravesable() && objeto.puedeInteractuar(self)})
 
     self.interactuarConItems(objetosAtravesables)
   }
 
-  method interactuarConItems(objetos){
+  method interactuarConItems(objetos) {
     if (!objetos.isEmpty()) {
         objetos.first().chocar(self)
     }
