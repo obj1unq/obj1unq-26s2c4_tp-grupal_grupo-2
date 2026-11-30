@@ -5,6 +5,7 @@ import personajes.*
 import musica.*
 import administradorNiveles.*
 
+
 // --------------------------------
 // ELEMENTOS VISUALES
 // --------------------------------
@@ -39,6 +40,8 @@ class Pantalla {
 
   method detectarMuerte()
 
+  method salir() {}
+
 }
 // --------------------------------
 // SECUENCIA DE IMAGENES
@@ -57,7 +60,7 @@ class SecuenciaImagen inherits Pantalla {
     var imagenActual = null
 
     override method mostrar() {
-        musica.empezarMusica()
+        musica.empezarMusica(1)
         self.mostrarImagen()
     }
 
@@ -199,7 +202,7 @@ class Juego inherits Pantalla {
 
   override method mostrar() {
     inicializador.preparar()
-    administradorNiveles.nivelActual().empezarMusica()
+    administradorNiveles.nivelActual().empezarMusica(1)
     inicializador.iniciarTicks()
     menu.iniciarDeteccionGameOver()
   }
@@ -218,7 +221,7 @@ class Juego inherits Pantalla {
 
   override method detectarMuerte() {
     if (guerrero.estaMuerto()) {
-      musicaGameOver.empezarMusica()
+      musicaGameOver.empezarMusica(1)
       menu.cambiarPantalla(gameOver)
     }
   }
@@ -242,15 +245,20 @@ class GameOver inherits Pantalla {
 
   override method confirmar() {
     musicaGameOver.pararMusica()
-    game.stop()
+    inicializador.reiniciarNivelActual()
+    menu.cambiarPantalla(juego)
   }
 
-  override method volver() {
-}
+  override method volver() {}
 
   override method abrirControles() {}
 
   override method detectarMuerte() {}
+
+  override method salir() {
+    musicaGameOver.pararMusica()
+    game.stop()
+  }
 
 }
 
@@ -293,13 +301,14 @@ object menu {
     inicializador.configurarControles()
 
 
-    musicaMenu.empezarMusica()
+    musicaMenu.empezarMusica(1)
 
     pantallaActual.mostrar()
 
     keyboard.enter().onPressDo({ self.confirmar() })
     keyboard.c().onPressDo({ self.abrirControles() })
     keyboard.m().onPressDo({ self.volver() })
+    keyboard.s().onPressDo({ self.salir() })
   }
 
   method cambiarPantalla(nuevaPantalla) {
@@ -343,4 +352,8 @@ object menu {
       game.addVisual(fondoNivelActual)
       }
     }
+  
+  method salir(){
+    pantallaActual.salir()
+  }
 }

@@ -7,8 +7,6 @@ import mapa.*
 import administradorNiveles.*
 import musica.*
 
-
-
 class Personaje {
 
   var property position
@@ -98,7 +96,7 @@ class Personaje {
   method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaHeroe.empezarMusica()
+        musicaEspadaHeroe.empezarMusica(1)
     }
   }
 
@@ -140,14 +138,7 @@ class Guerrero inherits Personaje {
 
   method validarEnemigo() {
     const casilleroAtaque = direccionActual.siguiente(position)
-
-    generadorGoblins.goblins().forEach({
-        enemigo => self.fijarEnemigo(enemigo, casilleroAtaque)
-    })
-
-    if (administradorNiveles.numeroNivelActual() == 3) {
-        self.fijarEnemigo(jefeGoblin, casilleroAtaque)
-    }
+    administradorNiveles.fijarEnemigo(self, casilleroAtaque)
   }
 
   override method ejecutarAtaque() {
@@ -155,14 +146,15 @@ class Guerrero inherits Personaje {
   }
 
   //Interactua con objetos en la misma posicion que el personaje guerrero
+  
   method interactuar() {
     const objetos = game.getObjectsIn(position)
-    const objetosAtravesables = objetos.filter({ objeto => objeto.esAtravesable() })
-
-    self.interactuarConItems(objetosAtravesables)
+    const objetosAtravesables = objetos.filter({ objeto => objeto.esAtravesable()})
+    const objetosAgarrables = objetosAtravesables.filter({ objeto => objeto.puedeAgarrar(self)})
+    self.interactuarConItems(objetosAgarrables)
   }
 
-  method interactuarConItems(objetos){
+  method interactuarConItems(objetos) {
     if (!objetos.isEmpty()) {
         objetos.first().chocar(self)
     }
@@ -183,7 +175,7 @@ class Guerrero inherits Personaje {
 
   method transformar() {
     if(self.sePuedeTransformar()){
-      subidaDeNivel.empezarMusica()
+      subidaDeNivel.empezarMusica(1)
       self.accionar(self.transformacion(), nivel)
     }
   }
@@ -212,6 +204,13 @@ class Guerrero inherits Personaje {
     game.removeVisual(self)
     game.addVisual(self)
   }
+  
+  method reiniciar() {
+    vida = maxSaludDeNivel
+    elementosCrafts.clear()
+    self.cambiarEstado(self.normal())
+    direccionActual = abajo
+  }
 }
 
 class Goblin inherits Personaje {
@@ -236,8 +235,8 @@ class Goblin inherits Personaje {
   override method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaOrco.empezarMusica()
-        sonidoHeroeDolor.empezarMusica()
+        musicaEspadaOrco.empezarMusica(0.25)
+        sonidoHeroeDolor.empezarMusica(1)
     }
   }
 
@@ -249,7 +248,7 @@ class Goblin inherits Personaje {
   override method validarMuerte(){
     if(self.estaMuerto()){
       self.accionar(self.muerte(), nivel)
-      sonidoMuerteOrco.empezarMusica()
+      sonidoMuerteOrco.empezarMusica(1)
     }
   }
 
@@ -268,7 +267,7 @@ class JefeGoblin inherits Goblin {
   override method mover(direccion){
     if(self.sePuedeTeletransportar()){
       var direccionTeletransporte = pv.posicionRandom()
-      musicaTeleport.empezarMusica()
+      musicaTeleport.empezarMusica(0.75)
       position = direccionTeletransporte
       pasos = 0
     }
@@ -293,9 +292,15 @@ class JefeGoblin inherits Goblin {
   override method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaReyOrco.empezarMusica()
-        sonidoHeroeDolor.empezarMusica()
+        musicaEspadaReyOrco.empezarMusica(0.75)
+        sonidoHeroeDolor.empezarMusica(1)
     }
+  }
+
+  method reiniciar() {
+    vida = 40
+    pasos = 0
+    self.cambiarEstado(self.normal())
   }
 }
 
@@ -383,67 +388,111 @@ class GeneradorGoblins inherits Generador {
   var property cantidadMuertes = 0
   var cantidadEnMapa = 0
   const cantMax = 2
-
-  method capacidadActual() {
-      if (administradorNiveles.numeroNivelActual() == 1) {
-          return 20
-      }
-      else {
-          return 10
-      }
-  }
+  const nivelActual
+  const capacidadActual
 
   override method generar(cantidad, personaje) {
-      if (cantidadMuertes < self.capacidadActual() and cantidadEnMapa < cantMax) {
+      if (cantidadMuertes < capacidadActual and cantidadEnMapa < cantMax) {
           var posicion = pv.posicionRandom()
           const estadosGoblin = new EstadoGoblin()
-          
           const nuevoGoblin = new Goblin(
               estados = estadosGoblin,
               estado = estadosGoblin.normal(),
               position = posicion,
               personaje = "goblin",
-              nivel = self.nivelDelEnemigo()
-              )
+              nivel = nivelActual
+          )
           goblins.add(nuevoGoblin)
           cantidadEnMapa += 1
           game.addVisual(nuevoGoblin)
       }
   }
-  
-  method eliminar(goblin) {
+  override method moverEnemigos() {
+      goblins.forEach({ goblin =>
+          goblin.perseguirGuerrero()
+      })
+  }
+  override method avanzarAnimacionesEnemigos() {
+      goblins.forEach({ goblin =>
+          goblin.estado().avanzarFrame(goblin)
+      })
+  }
+  override method fijarEnemigo(heroe, casillero) {
+      goblins.forEach({ enemigo =>
+          heroe.fijarEnemigo(enemigo, casillero)
+      })
+  }
+  override method eliminar(goblin) {
       cantidadMuertes += 1
       cantidadEnMapa -= 1
       generadorDePociones.generar(cantidadMuertes, goblin)
       generadorCrafteo.generar(cantidadMuertes, goblin)
       goblins.remove(goblin)
   }
-
-  method puedeAvanzarNivel() {
-    return cantidadMuertes >= self.capacidadActual() &&
-        guerrero.nivelActual() >= administradorNiveles.numeroNivelActual() + 1
+  override method puedeAvanzarNivel() {
+      return cantidadMuertes >= capacidadActual &&
+          guerrero.nivelActual() >= administradorNiveles.numeroNivelActual() + 1
   }
-
+  override method terminoNivel() {
+      return self.puedeAvanzarNivel()
+  }
   override method reiniciar() {
       goblins.forEach({ goblin =>
           game.removeVisual(goblin)
       })
-
       goblins.clear()
       cantidadMuertes = 0
+      cantidadEnMapa = 0
+  }
+}
+
+class GeneradorJefe inherits Generador {
+  const jefe
+  var estaGenerado = false
+
+  override method generar(cantidad, personaje) {
+    if (not estaGenerado) {
+        estaGenerado = true
+        jefe.inicializar()
+    }
+  }
+  override method moverEnemigos() {
+      if (not jefe.estaMuerto()) {
+          jefe.perseguirGuerrero()
+      }
+  }
+  override method avanzarAnimacionesEnemigos() {
+    jefe.estado().avanzarFrame(jefe)
+  }
+  override method fijarEnemigo(heroe, casillero) {
+    heroe.fijarEnemigo(jefe, casillero)
+  }
+  
+  override method puedeAvanzarNivel() {
+    return jefe.estaMuerto()
   }
 
-  method nivelDelEnemigo() {
-    if (administradorNiveles.numeroNivelActual() == 1) {
-        return nivelGoblin
-    }
-    else {
-        return nivelGoblinCueva
-    }
-}
+  override method terminoNivel() {
+    return jefe.estaMuerto()
+  }
+
+  override method reiniciar() {
+    game.removeVisual(jefe)
+    jefe.reiniciar()
+    estaGenerado = false
+  }
+
+  override method crearIndicadores() {
+      barraVidaJefe.crear()
+  }
+  override method eliminarIndicadores() {
+      barraVidaJefe.eliminar()
+  }
 }
 
-var generadorGoblins = new GeneradorGoblins()
+var generadorGoblins1 = new GeneradorGoblins(nivelActual = nivelGoblin, capacidadActual = 20)
+var generadorGoblins2 = new GeneradorGoblins(nivelActual = nivelGoblinCueva, capacidadActual = 10)
+var generadorJefe = new GeneradorJefe(jefe = jefeGoblin)
 
 var estadosGuerrero = new EstadoGuerrero()
 

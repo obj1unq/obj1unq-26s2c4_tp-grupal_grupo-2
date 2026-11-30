@@ -1,4 +1,5 @@
 import mapa.*
+import personajes.*
 
 
 object administradorNiveles {
@@ -25,5 +26,38 @@ object administradorNiveles {
 
     method numeroNivelActual() {
         return indiceActual + 1
+    }
+
+    method generarEnemigosActuales() {
+        self.nivelActual().generarEnemigos()
+    }
+
+    method moverEnemigos() {
+        self.nivelActual().moverEnemigos()
+    }
+
+    method avanzarAnimacionesEnemigos() {
+        self.nivelActual().avanzarAnimacionesEnemigos()
+    }
+
+    method esSiguienteNivel() {
+        return self.nivelActual().esSiguienteNivel()
+    }
+
+    method esFinalDelJuego() {
+        return self.numeroNivelActual() == niveles.size() &&
+            self.nivelActual().terminoNivel()
+    }
+
+    method reiniciarGeneradorActual() {
+        self.nivelActual().reiniciarGenerador()
+    }
+
+    method eliminar(personaje) {
+        self.nivelActual().eliminar(personaje)
+    }
+
+    method fijarEnemigo(heroe, casillero) {
+        self.nivelActual().fijarEnemigo(heroe, casillero)
     }
 }

@@ -1,6 +1,8 @@
 import vida.*
 import administradorNiveles.*
 import musica.*
+import personajes.*
+
 
 class Imagen {
     var property image    = null
@@ -17,6 +19,14 @@ class Imagen {
     }
 
     method chocar(personaje){}
+
+    method puedeInteractuar(personaje) {
+        return true
+    }
+
+    method puedeAgarrar(personaje){
+        return self.puedeInteractuar(personaje) && self.esAtravesable()
+    }
 
 }   
 
@@ -58,6 +68,12 @@ class GeneradorCraft inherits Generador {
     }
 
     override method reiniciar() {
+        if (guerrero.nivelActual() == administradorNiveles.numeroNivelActual()) {
+            self.reiniciarProgreso()
+        }
+    }
+
+    method reiniciarProgreso() {
         aparicion = 2
         indiceElemento = 0
     }
@@ -82,6 +98,10 @@ class ElementoCraft inherits Imagen{
         return true
     }
 
+    override method puedeInteractuar(personaje) {
+        return inventarios.hayEspacio()
+    }
+
     override method chocar(personaje){
         inventarios.agregarElementoCraft(self, personaje)
         game.removeVisual(self)
@@ -96,32 +116,41 @@ class ElementoCraft inherits Imagen{
 
 
 class CasilleroInventario {
-    var estaOcupado       = false
-    var posicion          = null
+    var estaOcupado = false
+    var posicion = null
+    var visual = null
 
-    method poner(position){
-        game.addVisual(new Inventario(image = "inv.png", position = position))
-        posicion = position
-    }
-
-    method estaOcupado(){
-        return estaOcupado
-    }
-
-    method ocupado(elemento){
-        game.addVisual(new Inventario(image = elemento.imagenInventario(), position = posicion))
+    method ocupado(elemento) {
+        game.removeVisual(visual)
+        visual = new Inventario(
+            image = elemento.imagenInventario(),
+            position = posicion
+        )
+        game.addVisual(visual)
         estaOcupado = true
     }
 
-    method desocupar(){
-        game.removeVisual(self)
-        self.poner(posicion)
+    method desocupar() {
+        game.removeVisual(visual)
+        visual = new Inventario(image = "inv.png", position = posicion)
+        game.addVisual(visual)
         estaOcupado = false
+    }
+
+    method reiniciar() {
+        game.removeVisual(visual)
+        visual = null
+        estaOcupado = false
+    }
+
+    method estaOcupado() {
+        return estaOcupado
     }
 
     method crearVisual(position) {
         posicion = position
-        return new Inventario(image = "inv.png", position = position)
+        visual = new Inventario(image = "inv.png", position = position)
+        return visual
     }
 }
 
@@ -133,21 +162,32 @@ var i4 = new CasilleroInventario()
 object inventarios {
     const casilleros = #{i1, i2, i3, i4}
 
-    method agregarElementoCraft(elemento, personaje){
-        if(self.hayEspacio()){
-            const inventarioLibre = casilleros.find({ casillero => not casillero.estaOcupado() })
+    method agregarElementoCraft(elemento, personaje) {
+        if (self.hayEspacio()) {
+            const inventarioLibre = casilleros.find({ casillero =>
+                not casillero.estaOcupado()
+            })
             inventarioLibre.ocupado(elemento)
-            sonidoCrafteo.empezarMusica()
-            game.removeVisual(inventarioLibre)
+            sonidoCrafteo.empezarMusica(1)
             personaje.agregarElementoCraft(elemento)
         }
     }
 
-    method hayEspacio(){
-        return casilleros.any({ casillero => not casillero.estaOcupado() })
+    method hayEspacio() {
+        return casilleros.any({ casillero =>
+            not casillero.estaOcupado()
+        })
     }
 
-    method desocuparTodos(){
-        casilleros.forEach({ casillero => casillero.desocupar() })
+    method desocuparTodos() {
+        casilleros.forEach({ casillero =>
+            casillero.desocupar()
+        })
+    }
+
+    method reiniciar() {
+        casilleros.forEach({ casillero =>
+            casillero.reiniciar()
+        })
     }
 }

@@ -6,15 +6,17 @@ import menu.*
 import musica.*
 import administradorNiveles.*
 
+
 class Nivel {
     const property mapa
     const property fondo
     const property musica
     const property elementosDeTransformacion
+    const generadorEnemigos
     var visuals = []
 
-    method empezarMusica() {
-        musica.empezarMusica()
+    method empezarMusica(volumen) {
+        musica.empezarMusica(volumen)
     }
 
     method pararMusica() {
@@ -45,14 +47,12 @@ class Nivel {
         self.construirVisuals()
 
         game.addVisual(fondo)
+        visuals.forEach({ visual => game.addVisual(visual) })
 
-        visuals.forEach({ visual => game.addVisual(visual)})
+        cc.completarCorazones(guerrero.maxSaludDeNivel())
 
         gg.redibujar()
-
-        if (administradorNiveles.nivelActual() == nivel3) {
-            barraVidaJefe.crear()
-        }
+        generadorEnemigos.crearIndicadores()
     }
 
     method ancho() {
@@ -68,7 +68,38 @@ class Nivel {
 
         visuals.forEach({ visual => game.removeVisual(visual)})
 
-        barraVidaJefe.eliminar()
+        generadorEnemigos.eliminarIndicadores()
+    }
+
+    method generarEnemigos() {
+        generadorEnemigos.generar(0, guerrero)
+    }
+
+    method avanzarAnimacionesEnemigos() {
+        generadorEnemigos.avanzarAnimacionesEnemigos()
+    }
+
+    method moverEnemigos() {
+        generadorEnemigos.moverEnemigos()
+    }
+
+    method esSiguienteNivel() {
+        return generadorEnemigos.puedeAvanzarNivel() && administradorNiveles.haySiguienteNivel()
+    }
+    method reiniciarGeneradorActual(){
+        generadorEnemigos.reiniciar()
+    }
+    method eliminar(personaje) {
+        generadorEnemigos.eliminar(personaje)
+    }
+    method fijarEnemigo(heroe, casillero) {
+        generadorEnemigos.fijarEnemigo(heroe, casillero)
+    }
+    method terminoNivel() {
+        return generadorEnemigos.terminoNivel()
+    }
+    method reiniciarGenerador() {
+        generadorEnemigos.reiniciar()
     }
 }
 
@@ -86,7 +117,7 @@ const nivel1 = new Nivel(
         [aa,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,aa],
         [aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa],
         [ll,cc,cc,cc,cc,cc,cc,__,__,__,__,i1,i2,i3,i4]
-    ].reverse(), fondo = new Menu(image = "fondo1.jpg", position = game.origin()), musica = musicaNivel1, elementosDeTransformacion = [collar2, botas2, lingote2, espada2])
+    ].reverse(), fondo = new Menu(image = "fondo1.jpg", position = game.origin()), musica = musicaNivel1, elementosDeTransformacion = [collar2, botas2, lingote2, espada2], generadorEnemigos = generadorGoblins1)
 
 const nivel2 = new Nivel(
     mapa = [
@@ -101,7 +132,7 @@ const nivel2 = new Nivel(
         [at,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,at],
         [at,at,at,at,at,at,at,at,at,at,at,at,at,at,at],
         [ll,cc,cc,cc,cc,cc,cc,cc,cc,__,__,i1,i2,i3,i4]
-    ].reverse(), fondo = new Menu(image = "fondo2.jpg", position = game.origin()), musica = musicaNivel2, elementosDeTransformacion = [botas3, armadura3, lingote3, espada3])
+    ].reverse(), fondo = new Menu(image = "fondo2.jpg", position = game.origin()), musica = musicaNivel2, elementosDeTransformacion = [botas3, armadura3, lingote3, espada3], generadorEnemigos = generadorGoblins2)
 
 const nivel3 = new Nivel(
     mapa = [
@@ -116,7 +147,7 @@ const nivel3 = new Nivel(
         [an,__,__,__,__,__,__,__,__,__,__,__,p7,__,an],
         [an,__,__,pv,__,__,p8,gg,p8,__,__,__,__,pv,an],
         [ll,cc,cc,cc,cc,cc,cc,cc,cc,cc,cc,i1,i2,i3,i4]
-    ].reverse(), fondo = new Menu(image = "fondo3.jpg", position = game.origin()), musica = musicaNivel3, elementosDeTransformacion = [])
+    ].reverse(), fondo = new Menu(image = "fondo3.jpg", position = game.origin()), musica = musicaNivel3, elementosDeTransformacion = [], generadorEnemigos = generadorJefe)
 
 object aa {
     method crearVisual(position) {
@@ -204,6 +235,7 @@ object ll {
 object cc {
     var indice = 0
     var proximaPosicion = 7
+    const corazonesExtra = []
 
     method crearVisual(position) {
         indice += 1
@@ -215,15 +247,29 @@ object cc {
     method agregarCorazon() {
         indice += 1
 
-        game.addVisual(new Corazon(
+        const corazon = new Corazon(
             position = game.at(proximaPosicion, 0),
             indice = indice
-        ))
+        )
+
+        corazonesExtra.add(corazon)
+        game.addVisual(corazon)
 
         proximaPosicion += 1
     }
 
+    method completarCorazones(cantidadMaxima) {
+        if (indice < cantidadMaxima) {
+            (1..(cantidadMaxima - indice)).forEach({ _ => self.agregarCorazon()})
+        }
+    }
+
     method reiniciar() {
+        corazonesExtra.forEach({ corazon =>
+            game.removeVisual(corazon)
+        })
+
+        corazonesExtra.clear()
         indice = 0
         proximaPosicion = 7
     }
@@ -258,8 +304,8 @@ object at {
 
 object jb {
     method crearVisual(position) {
-        jefeGoblin.inicializar()
         jefeGoblin.position(position)
+        generadorJefe.generar(0, guerrero)
         return jefeGoblin
     }
 }  

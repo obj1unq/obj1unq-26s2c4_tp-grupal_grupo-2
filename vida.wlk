@@ -4,6 +4,9 @@ import mapa.*
 import game.*
 import musica.*
 
+musica
+sonido
+
 class Corazon {
     const property position
     const indice
@@ -46,10 +49,14 @@ class Energia inherits Imagen{
     if (personaje.puedeAumentar()) {
         const espacioDisponible = personaje.restaDeSalud()
         const energiaAplicada = (self.energia()).min(espacioDisponible)
-        sonido.empezarMusica()
+        sonido.empezarMusica(1)
         personaje.sumarVida(energiaAplicada)
         self.remover()
         }
+    }
+    
+    override method puedeInteractuar(personaje) {
+        return personaje.puedeAumentar()
     }
 }
 
@@ -68,6 +75,10 @@ class PocionGrande inherits Energia {
     override method energia(){
         return 3
     }
+    override method remover() {
+        super()
+        generadorDePociones.eliminar(self)
+    }
 }
 
 class PocionChica inherits PocionGrande {
@@ -78,9 +89,25 @@ class PocionChica inherits PocionGrande {
 
 class Generador {
 
-    method generar(cantidad, personaje)
+    method generar(cantidad, personaje){}
+
+    method moverEnemigos(){}
+
+    method avanzarAnimacionesEnemigos(){}
+
+    method fijarEnemigo(heroe, casillero){}
+
+    method eliminar(enemigo){}
+
+    method puedeAvanzarNivel(){}
+
+    method terminoNivel(){}
 
     method reiniciar(){}
+
+    method crearIndicadores(){}
+
+    method eliminarIndicadores(){}
 }
 
 class GeneradorManzana inherits Generador {
@@ -101,7 +128,7 @@ class GeneradorManzana inherits Generador {
         }
     }
 
-    method eliminar(manzana) {
+    override method eliminar(manzana) {
         manzanas.remove(manzana)
     }
 
@@ -115,18 +142,22 @@ class GeneradorManzana inherits Generador {
 
 class GeneradorPocion inherits Generador {
     var aparicion = 5
-
     const pociones = [fabricaPocionChica, fabricaPocionGrande]
+    const pocionesGeneradas = []
 
-    override method generar(cantidadDeMuertes, personaje){
-        if(cantidadDeMuertes == aparicion){
+    override method generar(cantidadDeMuertes, personaje) {
+        if (cantidadDeMuertes == aparicion) {
             var fabrica = pociones.anyOne()
-            fabrica.generar(personaje.position())
+            pocionesGeneradas.add(fabrica.generar(personaje.position()))
             aparicion += 5
         }
     }
 
     override method reiniciar() {
+        pocionesGeneradas.forEach({ pocion =>
+            game.removeVisual(pocion)
+        })
+        pocionesGeneradas.clear()
         aparicion = 5
     }
 }
@@ -135,18 +166,18 @@ var generadorDeManzanas = new GeneradorManzana(capacidad = 3)
 var generadorDePociones = new GeneradorPocion()
 
 object fabricaPocionChica {
-
     method generar(_position) {
         var pocionChica = new PocionChica(image = "pocion_1.png", position = _position, sonido = sonidoPocion)
         game.addVisual(pocionChica)
+        return pocionChica
     }
 }
 
 object fabricaPocionGrande {
-
     method generar(_position) {
         var pocionGrande = new PocionGrande(image = "pocion_2.png", position = _position, sonido = sonidoPocion)
         game.addVisual(pocionGrande)
+        return pocionGrande
     }
 }
 

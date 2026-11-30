@@ -32,29 +32,28 @@ class Musica {
     const archivo
     var musica = null
 
-    method empezarMusica() {
-        if (musica != null) {
-            musica.stop()
-        }
-
+    method empezarMusica(volumen) {
+        self.pararMusica()
         musica = game.sound(archivo)
-        self.configurar()
         musica.play()
+        self.configurar(volumen)
     }
 
-    method configurar() {
-        musica.volume(0.75)
+    method configurar(volumen) {
+        musica.volume(volumen)
     }
 
     method pararMusica() {
         if (musica != null) {
             musica.stop()
+            musica = null
         }
     }
 }
 
 class MusicaMenu inherits Musica {
-    override method configurar() {
+    override method configurar(volumen) {
+        super(volumen)
         musica.shouldLoop(true)
     }
 }
