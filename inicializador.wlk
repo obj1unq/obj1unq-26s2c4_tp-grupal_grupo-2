@@ -26,55 +26,12 @@ object inicializador {
         false
     )
 
-    const aparicionGoblins = game.tick(
-        10000,
-        {
-            if (administradorNiveles.numeroNivelActual() < 3) {
-                generadorGoblins.generar(0, guerrero)
-            }
-        },
-        false
-    )
+    const aparicionEnemigos = game.tick(10000,{ administradorNiveles.generarEnemigosActuales()},false)
 
-    const animacionMovimientoGoblins = game.tick(
-        100,
-        {
-            generadorGoblins.goblins().forEach({
-                goblin => goblin.estado().avanzarFrame(goblin)
-            })
-        },
-        false
-    )
+    const animacionEnemigos = game.tick(100,{administradorNiveles.avanzarAnimacionesEnemigos()},false)
 
-    const animacionJefe = game.tick(
-        100,
-        {
-            if (administradorNiveles.numeroNivelActual() == 3) {
-                jefeGoblin.estado().avanzarFrame(jefeGoblin)
-            }
-        },
-        false
-    )
+    const movimientoEnemigos = game.tick(1500,{administradorNiveles.moverEnemigos()},false)
 
-    const movimientoGoblins = game.tick(
-        1500,
-        {
-            generadorGoblins.goblins().forEach({
-                goblin => goblin.perseguirGuerrero()
-            })
-        },
-        false
-    )
-
-    const movimientoJefe = game.tick(
-        1500,
-        {
-            if (administradorNiveles.numeroNivelActual() == 3) {
-                jefeGoblin.perseguirGuerrero()
-            }
-        },
-        false
-    )
 
     const manzanasAleatorias = game.tick(
         18000,
@@ -93,16 +50,14 @@ object inicializador {
     )
 
     method verificarAvance() {
-        if (administradorNiveles.numeroNivelActual() == 3 &&
-            jefeGoblin.estaMuerto()) {
+        if (administradorNiveles.esFinalDelJuego()) {
 
             secuenciaPendiente = imagenes4
             verificarCambioNivel.stop()
             transicion.start()
         }
 
-        else if (generadorGoblins.puedeAvanzarNivel() &&
-            administradorNiveles.haySiguienteNivel()) {
+        else if (administradorNiveles.esSiguienteNivel()) {
 
             secuenciaPendiente = secuencias.get(
                 administradorNiveles.numeroNivelActual()
@@ -118,7 +73,7 @@ object inicializador {
 
         administradorNiveles.nivelActual().borrarMapa()
 
-        generadorGoblins.reiniciar()
+        administradorNiveles.reiniciarGeneradorActual()
         generadorDeManzanas.reiniciar()
         generadorDePociones.reiniciar()
         generadorCrafteo.reiniciar()
@@ -129,24 +84,20 @@ object inicializador {
 
     method iniciarTicks() {
         animacionMovimientoGuerrero.start()
-        animacionMovimientoGoblins.start()
-        movimientoGoblins.start()
+        animacionEnemigos.start()
+        movimientoEnemigos.start()
         manzanasAleatorias.start()
-        aparicionGoblins.start()
+        aparicionEnemigos.start()
         verificarCambioNivel.start()
-        animacionJefe.start()
-        movimientoJefe.start()
     }
 
     method detenerTicks() {
         animacionMovimientoGuerrero.stop()
-        aparicionGoblins.stop()
-        animacionMovimientoGoblins.stop()
-        movimientoGoblins.stop()
+        aparicionEnemigos.stop()
+        animacionEnemigos.stop()
+        movimientoEnemigos.stop()
         manzanasAleatorias.stop()
         verificarCambioNivel.stop()
-        animacionJefe.stop()
-        movimientoJefe.stop()
     }
 
     method preparar() {

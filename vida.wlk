@@ -78,9 +78,25 @@ class PocionChica inherits PocionGrande {
 
 class Generador {
 
-    method generar(cantidad, personaje)
+    method generar(cantidad, personaje){}
+
+    method moverEnemigos(){}
+
+    method avanzarAnimacionesEnemigos(){}
+
+    method fijarEnemigo(heroe, casillero){}
+
+    method eliminar(enemigo){}
+
+    method puedeAvanzarNivel(){}
+
+    method terminoNivel(){}
 
     method reiniciar(){}
+
+    method crearIndicadores(){}
+
+    method eliminarIndicadores(){}
 }
 
 class GeneradorManzana inherits Generador {

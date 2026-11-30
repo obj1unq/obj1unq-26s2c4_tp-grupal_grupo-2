@@ -1,3 +1,4 @@
+import administradorNiveles.*
 import game.*
 import personajes.*
 import cosasEntorno.*
@@ -92,7 +93,7 @@ class Danio inherits Estado {
 class MuerteGoblin inherits Estado {
     override method finalizarAnimacion(personaje) {
         game.removeVisual(personaje)
-        generadorGoblins.eliminar(personaje)
+        administradorNiveles.eliminar(personaje)
     }
     override method ejecutar(personaje, nivel){}
 }
