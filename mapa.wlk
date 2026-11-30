@@ -46,7 +46,9 @@ class Nivel {
         self.construirVisuals()
 
         game.addVisual(fondo)
-        visuals.forEach({ visual => game.addVisual(visual)})
+        visuals.forEach({ visual => game.addVisual(visual) })
+
+        cc.completarCorazones(guerrero.maxSaludDeNivel())
 
         gg.redibujar()
         generadorEnemigos.crearIndicadores()
@@ -232,6 +234,7 @@ object ll {
 object cc {
     var indice = 0
     var proximaPosicion = 7
+    const corazonesExtra = []
 
     method crearVisual(position) {
         indice += 1
@@ -243,15 +246,29 @@ object cc {
     method agregarCorazon() {
         indice += 1
 
-        game.addVisual(new Corazon(
+        const corazon = new Corazon(
             position = game.at(proximaPosicion, 0),
             indice = indice
-        ))
+        )
+
+        corazonesExtra.add(corazon)
+        game.addVisual(corazon)
 
         proximaPosicion += 1
     }
 
+    method completarCorazones(cantidadMaxima) {
+        if (indice < cantidadMaxima) {
+            (1..(cantidadMaxima - indice)).forEach({ _ => self.agregarCorazon()})
+        }
+    }
+
     method reiniciar() {
+        corazonesExtra.forEach({ corazon =>
+            game.removeVisual(corazon)
+        })
+
+        corazonesExtra.clear()
         indice = 0
         proximaPosicion = 7
     }

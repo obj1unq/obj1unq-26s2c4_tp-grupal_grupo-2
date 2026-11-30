@@ -68,6 +68,16 @@ object inicializador {
         }
     }
 
+    method reiniciarNivelActual() {
+        administradorNiveles.nivelActual().borrarMapa()
+        inventarios.reiniciar()
+        administradorNiveles.reiniciarGeneradorActual()
+        generadorDeManzanas.reiniciar()
+        generadorDePociones.reiniciar()
+        generadorCrafteo.reiniciar()
+        guerrero.reiniciar()
+    }
+
     method ejecutarTransicion() {
         transicion.stop()
 
@@ -76,7 +86,7 @@ object inicializador {
         administradorNiveles.reiniciarGeneradorActual()
         generadorDeManzanas.reiniciar()
         generadorDePociones.reiniciar()
-        generadorCrafteo.reiniciar()
+        generadorCrafteo.reiniciarProgreso()
 
         menu.cambiarPantalla(secuenciaPendiente)
         secuenciaPendiente = null

@@ -39,6 +39,8 @@ class Pantalla {
 
   method detectarMuerte()
 
+  method salir() {}
+
 }
 // --------------------------------
 // SECUENCIA DE IMAGENES
@@ -242,15 +244,20 @@ class GameOver inherits Pantalla {
 
   override method confirmar() {
     musicaGameOver.pararMusica()
-    game.stop()
+    inicializador.reiniciarNivelActual()
+    menu.cambiarPantalla(juego)
   }
 
-  override method volver() {
-}
+  override method volver() {}
 
   override method abrirControles() {}
 
   override method detectarMuerte() {}
+
+  override method salir() {
+    musicaGameOver.pararMusica()
+    game.stop()
+  }
 
 }
 
@@ -300,6 +307,7 @@ object menu {
     keyboard.enter().onPressDo({ self.confirmar() })
     keyboard.c().onPressDo({ self.abrirControles() })
     keyboard.m().onPressDo({ self.volver() })
+    keyboard.s().onPressDo({ self.salir() })
   }
 
   method cambiarPantalla(nuevaPantalla) {
@@ -343,4 +351,8 @@ object menu {
       game.addVisual(fondoNivelActual)
       }
     }
+  
+  method salir(){
+    pantallaActual.salir()
+  }
 }

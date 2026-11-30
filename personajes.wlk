@@ -205,6 +205,13 @@ class Guerrero inherits Personaje {
     game.removeVisual(self)
     game.addVisual(self)
   }
+  
+  method reiniciar() {
+    vida = maxSaludDeNivel
+    elementosCrafts.clear()
+    self.cambiarEstado(self.normal())
+    direccionActual = abajo
+  }
 }
 
 class Goblin inherits Personaje {

@@ -33,13 +33,10 @@ class Musica {
     var musica = null
 
     method empezarMusica() {
-        if (musica != null) {
-            musica.stop()
-        }
-
+        self.pararMusica()
         musica = game.sound(archivo)
-        self.configurar()
         musica.play()
+        self.configurar()
     }
 
     method configurar() {
@@ -49,6 +46,7 @@ class Musica {
     method pararMusica() {
         if (musica != null) {
             musica.stop()
+            musica = null
         }
     }
 }
