@@ -6,6 +6,7 @@ import menu.*
 import musica.*
 import administradorNiveles.*
 
+
 class Nivel {
     const property mapa
     const property fondo
@@ -14,8 +15,8 @@ class Nivel {
     const generadorEnemigos
     var visuals = []
 
-    method empezarMusica() {
-        musica.empezarMusica()
+    method empezarMusica(volumen) {
+        musica.empezarMusica(volumen)
     }
 
     method pararMusica() {

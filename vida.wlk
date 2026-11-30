@@ -4,6 +4,9 @@ import mapa.*
 import game.*
 import musica.*
 
+musica
+sonido
+
 class Corazon {
     const property position
     const indice
@@ -46,7 +49,7 @@ class Energia inherits Imagen{
     if (personaje.puedeAumentar()) {
         const espacioDisponible = personaje.restaDeSalud()
         const energiaAplicada = (self.energia()).min(espacioDisponible)
-        sonido.empezarMusica()
+        sonido.empezarMusica(1)
         personaje.sumarVida(energiaAplicada)
         self.remover()
         }

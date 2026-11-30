@@ -7,8 +7,6 @@ import mapa.*
 import administradorNiveles.*
 import musica.*
 
-
-
 class Personaje {
 
   var property position
@@ -98,7 +96,7 @@ class Personaje {
   method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaHeroe.empezarMusica()
+        musicaEspadaHeroe.empezarMusica(1)
     }
   }
 
@@ -177,7 +175,7 @@ class Guerrero inherits Personaje {
 
   method transformar() {
     if(self.sePuedeTransformar()){
-      subidaDeNivel.empezarMusica()
+      subidaDeNivel.empezarMusica(1)
       self.accionar(self.transformacion(), nivel)
     }
   }
@@ -237,8 +235,8 @@ class Goblin inherits Personaje {
   override method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaOrco.empezarMusica()
-        sonidoHeroeDolor.empezarMusica()
+        musicaEspadaOrco.empezarMusica(0.25)
+        sonidoHeroeDolor.empezarMusica(1)
     }
   }
 
@@ -250,7 +248,7 @@ class Goblin inherits Personaje {
   override method validarMuerte(){
     if(self.estaMuerto()){
       self.accionar(self.muerte(), nivel)
-      sonidoMuerteOrco.empezarMusica()
+      sonidoMuerteOrco.empezarMusica(1)
     }
   }
 
@@ -269,7 +267,7 @@ class JefeGoblin inherits Goblin {
   override method mover(direccion){
     if(self.sePuedeTeletransportar()){
       var direccionTeletransporte = pv.posicionRandom()
-      musicaTeleport.empezarMusica()
+      musicaTeleport.empezarMusica(0.75)
       position = direccionTeletransporte
       pasos = 0
     }
@@ -294,8 +292,8 @@ class JefeGoblin inherits Goblin {
   override method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaReyOrco.empezarMusica()
-        sonidoHeroeDolor.empezarMusica()
+        musicaEspadaReyOrco.empezarMusica(0.75)
+        sonidoHeroeDolor.empezarMusica(1)
     }
   }
 

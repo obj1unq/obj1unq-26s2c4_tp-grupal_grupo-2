@@ -32,15 +32,15 @@ class Musica {
     const archivo
     var musica = null
 
-    method empezarMusica() {
+    method empezarMusica(volumen) {
         self.pararMusica()
         musica = game.sound(archivo)
         musica.play()
-        self.configurar()
+        self.configurar(volumen)
     }
 
-    method configurar() {
-        musica.volume(0.75)
+    method configurar(volumen) {
+        musica.volume(volumen)
     }
 
     method pararMusica() {
@@ -52,7 +52,8 @@ class Musica {
 }
 
 class MusicaMenu inherits Musica {
-    override method configurar() {
+    override method configurar(volumen) {
+        super(volumen)
         musica.shouldLoop(true)
     }
 }

@@ -5,6 +5,7 @@ import personajes.*
 import musica.*
 import administradorNiveles.*
 
+
 // --------------------------------
 // ELEMENTOS VISUALES
 // --------------------------------
@@ -59,7 +60,7 @@ class SecuenciaImagen inherits Pantalla {
     var imagenActual = null
 
     override method mostrar() {
-        musica.empezarMusica()
+        musica.empezarMusica(1)
         self.mostrarImagen()
     }
 
@@ -201,7 +202,7 @@ class Juego inherits Pantalla {
 
   override method mostrar() {
     inicializador.preparar()
-    administradorNiveles.nivelActual().empezarMusica()
+    administradorNiveles.nivelActual().empezarMusica(1)
     inicializador.iniciarTicks()
     menu.iniciarDeteccionGameOver()
   }
@@ -220,7 +221,7 @@ class Juego inherits Pantalla {
 
   override method detectarMuerte() {
     if (guerrero.estaMuerto()) {
-      musicaGameOver.empezarMusica()
+      musicaGameOver.empezarMusica(1)
       menu.cambiarPantalla(gameOver)
     }
   }
@@ -300,7 +301,7 @@ object menu {
     inicializador.configurarControles()
 
 
-    musicaMenu.empezarMusica()
+    musicaMenu.empezarMusica(1)
 
     pantallaActual.mostrar()
 

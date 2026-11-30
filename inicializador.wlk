@@ -9,7 +9,6 @@ import menu.*
 import musica.*
 
 
-
 object inicializador {
 
     var secuenciaPendiente = null

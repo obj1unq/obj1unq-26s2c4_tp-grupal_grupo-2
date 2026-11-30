@@ -3,6 +3,7 @@ import administradorNiveles.*
 import musica.*
 import personajes.*
 
+
 class Imagen {
     var property image    = null
     var position = null
@@ -167,7 +168,7 @@ object inventarios {
                 not casillero.estaOcupado()
             })
             inventarioLibre.ocupado(elemento)
-            sonidoCrafteo.empezarMusica()
+            sonidoCrafteo.empezarMusica(1)
             personaje.agregarElementoCraft(elemento)
         }
     }
