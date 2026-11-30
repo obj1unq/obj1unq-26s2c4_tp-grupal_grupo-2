@@ -125,4 +125,22 @@ describe "El asesino de orcos tests" {
 
     assert.equals(posicionInicial, guerreroTest.position())
   }
+
+  test "El guerrero puede agarrar una manzana cuando tiene poca vida" {
+    guerreroTest.sumarVida(-1)
+
+    assert.equals(true, manzanaTest.puedeAgarrar(guerreroTest))
+  }
+
+  test "El guerrero no puede agarrar una manzana cuando tiene la vida completa" {
+    guerreroTest.reiniciar()
+
+    assert.equals(false, manzanaTest.puedeAgarrar(guerreroTest))
+  } 
+
+  test "El guerrero puede agarrar un objeto de craft cuando tiene la vida completa" {
+    guerreroTest.reiniciar()
+
+    assert.equals(true, espadaTest.puedeAgarrar(guerreroTest))
+  }
 }

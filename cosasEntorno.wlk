@@ -23,6 +23,10 @@ class Imagen {
         return true
     }
 
+    method puedeAgarrar(personaje){
+        return self.puedeInteractuar(personaje) && self.esAtravesable()
+    }
+
 }   
 
 class Pino inherits Imagen {
@@ -91,6 +95,10 @@ class ElementoCraft inherits Imagen{
 
     override method esAtravesable(){
         return true
+    }
+
+    override method puedeInteractuar(personaje) {
+        return inventarios.hayEspacio()
     }
 
     override method chocar(personaje){
