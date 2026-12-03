@@ -3,7 +3,7 @@ import personajes.*
 
 
 object administradorNiveles {
-    const niveles = [nivel1, nivel2, nivel3]
+    const niveles = mapas.mapasCreados()
     var indiceActual = 0
 
     method nivelActual() {

@@ -10,9 +10,77 @@ class Nivel {
     }
 }
 
+object nivelesHeroe {
+    var nivelActual = null
+    const nivelesDelHeroe = []
 
+    method nivelesDelHeroe(){
+        return nivelesDelHeroe
+    }
 
-var nivelGuerrero    = new Nivel(nivel = 1, danio = 2)
-var nivelGoblin      = new Nivel(nivel = 1, danio = 1)
-var nivelGoblinCueva = new Nivel(nivel = 2, danio = 2)
-var nivelGoblinJefe  = new Nivel(nivel = 3, danio = 3)
+    method crearNivel(_nivel, _danio){
+        nivelActual = new Nivel(nivel = _nivel, danio = _danio)
+        self.agregarNivel(nivelActual)
+    }
+
+    method agregarNivel(nivel){
+        nivelesDelHeroe.add(nivel)
+    }
+
+    method borrar(){
+        nivelesDelHeroe.remove(nivelesDelHeroe.first())
+    }
+
+    method nivel(){
+        return nivelesDelHeroe.first()
+    }
+}
+
+object crearNivelesHeroe {
+
+    method crearNiveles(){
+        (1..3).forEach({ i => nivelesHeroe.crearNivel(i, i+1)})
+    }
+}
+
+object instanciarNivelesOrcos {
+
+    method crearNiveles(){
+        (1..2).forEach({ i => nivelesOrcos.crearNivel(i, i)})
+    }
+}
+
+object nivelesOrcos {
+    var nivelActual = null
+    const nivelesDelOrco = []
+
+    method nivelesDelOrco(){
+        return nivelesDelOrco
+    }
+
+    method crearNivel(_nivel, _danio){
+        nivelActual = new Nivel(nivel = _nivel, danio = _danio)
+        nivelesDelOrco.add(nivelActual)
+    }
+
+    method borrar(){
+        nivelesDelOrco.remove(nivelesDelOrco.first())
+    }
+
+    method nivelActual(){
+        return nivelesDelOrco.first()
+    }
+}
+
+object nivelJefe {
+    var nivel = null
+
+    method crearNivel(){
+        nivel = new Nivel(nivel = 3, danio = 3)
+    }
+
+    method nivel(){
+        return nivel
+    }
+}
+

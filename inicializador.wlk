@@ -21,11 +21,11 @@ object inicializador {
 
     const animacionMovimientoGuerrero = game.tick(
         100,
-        { guerrero.estado().avanzarFrame(guerrero) },
+        { personajePrincipal.estado().avanzarFrame(personajePrincipal.heroe()) },
         false
     )
 
-    const aparicionEnemigos = game.tick(10000,{ administradorNiveles.generarEnemigosActuales()},false)
+    const aparicionEnemigos = game.tick(5000,{ administradorNiveles.generarEnemigosActuales()},false)
 
     const animacionEnemigos = game.tick(100,{administradorNiveles.avanzarAnimacionesEnemigos()},false)
 
@@ -36,7 +36,7 @@ object inicializador {
         18000,
         {
             if (administradorNiveles.numeroNivelActual() < 3) {
-                generadorDeManzanas.generar(0, guerrero)
+                generadorDeManzanas.generar(0, personajePrincipal.heroe())
             }
         },
         false
@@ -50,31 +50,25 @@ object inicializador {
 
     method verificarAvance() {
         if (administradorNiveles.esFinalDelJuego()) {
-
-            secuenciaPendiente = imagenes4
+            secuenciaPendiente = secuenciaImagenes.imagenFinal()
             verificarCambioNivel.stop()
             transicion.start()
         }
-
         else if (administradorNiveles.esSiguienteNivel()) {
-
-            secuenciaPendiente = secuencias.get(
-                administradorNiveles.numeroNivelActual()
-            )
-
+            secuenciaPendiente = secuenciaImagenes.secuenciaDeNivel(administradorNiveles.numeroNivelActual())
             verificarCambioNivel.stop()
             transicion.start()
-        }
+            }
     }
 
     method reiniciarNivelActual() {
         administradorNiveles.nivelActual().borrarMapa()
-        inventarios.reiniciar()
         administradorNiveles.reiniciarGeneradorActual()
+        inventarios.reiniciar()
         generadorDeManzanas.reiniciar()
         generadorDePociones.reiniciar()
         generadorCrafteo.reiniciar()
-        guerrero.reiniciar()
+        personajePrincipal.reiniciar()
     }
 
     method ejecutarTransicion() {
@@ -114,14 +108,26 @@ object inicializador {
     }
     
     method configurarControles(){
-        keyboard.e().onPressDo({ guerrero.interactuar() })
-        keyboard.t().onPressDo({ guerrero.transformar() })
+        keyboard.e().onPressDo({ personajePrincipal.interactuar() })
+        keyboard.t().onPressDo({ personajePrincipal.transformar() })
 
-        keyboard.left().onPressDo({ guerrero.mover(izquierda) })
-        keyboard.right().onPressDo({ guerrero.mover(derecha) })
-        keyboard.up().onPressDo({ guerrero.mover(arriba) })
-        keyboard.down().onPressDo({ guerrero.mover(abajo) })
+        keyboard.left().onPressDo({ personajePrincipal.mover(izquierda) })
+        keyboard.right().onPressDo({ personajePrincipal.mover(derecha) })
+        keyboard.up().onPressDo({ personajePrincipal.mover(arriba) })
+        keyboard.down().onPressDo({ personajePrincipal.mover(abajo) })
 
-        keyboard.space().onPressDo({ guerrero.atacar() })
+        keyboard.space().onPressDo({ personajePrincipal.atacar() })
+    }
+
+    method inicializarElementosDelJuego(){
+        self.configurarControles()
+        inicializarPantallas.iniciar()
+        inicializarMenu.iniciar()
+        inicializarImagenes.iniciar()
+        inicializarElementos.iniciar()
+        inicializarPersonajes.iniciar()
+        iniciarGeneradores.iniciar()
+        iniciarGeneradoresDeVida.iniciar()
+        inicializarMapas.iniciar()
     }
 }

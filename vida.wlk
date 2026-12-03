@@ -4,15 +4,12 @@ import mapa.*
 import game.*
 import musica.*
 
-musica
-sonido
-
 class Corazon {
     const property position
     const indice
 
     method image() {
-        if (guerrero.vida() >= indice) {
+        if (personajePrincipal.vida() >= indice) {
             return "corazon_lleno_transparente.png"
         }
         return "corazon_vacio.png"
@@ -27,9 +24,6 @@ class Corazon {
 }
 
 class Energia inherits Imagen{
-
-    var sonido 
-
 
     override method esAtravesable(){
         return true
@@ -49,7 +43,6 @@ class Energia inherits Imagen{
     if (personaje.puedeAumentar()) {
         const espacioDisponible = personaje.restaDeSalud()
         const energiaAplicada = (self.energia()).min(espacioDisponible)
-        sonido.empezarMusica(1)
         personaje.sumarVida(energiaAplicada)
         self.remover()
         }
@@ -67,7 +60,12 @@ class Manzana inherits Energia {
 
     override method remover() {
         super()
-        generadorDeManzanas.eliminar(self)
+        generadorDeManzanas.generador().eliminar(self)
+    }
+
+    override method aumentar(personaje){
+        super(personaje)
+        musicaOrcSlayer.sonidoObjeto().empezarMusica(1)
     }
 }
 
@@ -77,7 +75,12 @@ class PocionGrande inherits Energia {
     }
     override method remover() {
         super()
-        generadorDePociones.eliminar(self)
+        generadorDePociones.generador().eliminar(self)
+    }
+
+    override method aumentar(personaje){
+        super(personaje)
+        musicaOrcSlayer.sonidoPocion().empezarMusica(1)
     }
 }
 
@@ -119,8 +122,7 @@ class GeneradorManzana inherits Generador {
             const posicion = pv.posicionRandom()
             const manzana = new Manzana(
                 image = "manzana.png",
-                position = posicion,
-                sonido = sonidoObjeto
+                position = posicion
             )
 
             manzanas.add(manzana)
@@ -141,14 +143,15 @@ class GeneradorManzana inherits Generador {
 }
 
 class GeneradorPocion inherits Generador {
+    var fabricaActual = null
     var aparicion = 5
     const pociones = [fabricaPocionChica, fabricaPocionGrande]
     const pocionesGeneradas = []
 
     override method generar(cantidadDeMuertes, personaje) {
         if (cantidadDeMuertes == aparicion) {
-            var fabrica = pociones.anyOne()
-            pocionesGeneradas.add(fabrica.generar(personaje.position()))
+            fabricaActual = pociones.anyOne()
+            pocionesGeneradas.add(fabricaActual.generar(personaje.position()))
             aparicion += 5
         }
     }
@@ -162,22 +165,77 @@ class GeneradorPocion inherits Generador {
     }
 }
 
-var generadorDeManzanas = new GeneradorManzana(capacidad = 3)
-var generadorDePociones = new GeneradorPocion()
 
 object fabricaPocionChica {
+
+    var pocionChicaActual = null
+
     method generar(_position) {
-        var pocionChica = new PocionChica(image = "pocion_1.png", position = _position, sonido = sonidoPocion)
-        game.addVisual(pocionChica)
-        return pocionChica
+        pocionChicaActual = new PocionChica(image = "pocion_1.png", position = _position)
+        game.addVisual(pocionChicaActual)
+        return pocionChicaActual
     }
 }
 
 object fabricaPocionGrande {
+
+    var pocionGrandeActual = null
+
     method generar(_position) {
-        var pocionGrande = new PocionGrande(image = "pocion_2.png", position = _position, sonido = sonidoPocion)
-        game.addVisual(pocionGrande)
-        return pocionGrande
+        pocionGrandeActual = new PocionGrande(image = "pocion_2.png", position = _position)
+        game.addVisual(pocionGrandeActual)
+        return pocionGrandeActual
     }
 }
 
+//var generadorDeManzanas = new GeneradorManzana(capacidad = 3)
+//var generadorDePociones = new GeneradorPocion()
+
+object generadorDeManzanas{
+
+    var generador = null
+
+    method crearGenerador(){
+        generador = new GeneradorManzana(capacidad = 3)
+    }
+
+    method generador(){
+        return generador
+    }
+
+    method generar(cantidad, personaje){
+        return generador.generar(cantidad, personaje)
+    }
+
+    method reiniciar(){
+        generador.reiniciar()
+    }
+}
+
+object generadorDePociones {
+
+    var generador = null
+
+    method crearGenerador(){
+        generador = new GeneradorPocion()
+    }
+
+    method generador(){
+        return generador
+    }
+
+    method generar(cantidad, enemigo){
+        generador.generar(cantidad, enemigo)
+    }
+    method reiniciar(){
+        generador.reiniciar()
+    }
+}
+
+object iniciarGeneradoresDeVida {
+    method iniciar(){
+        generadorDeManzanas.crearGenerador()
+        generadorDePociones.crearGenerador()
+        generadorCrafteo.crearGenerador()
+    }
+}

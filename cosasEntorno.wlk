@@ -2,7 +2,7 @@ import vida.*
 import administradorNiveles.*
 import musica.*
 import personajes.*
-
+import mapa.*
 
 class Imagen {
     var property image    = null
@@ -68,7 +68,7 @@ class GeneradorCraft inherits Generador {
     }
 
     override method reiniciar() {
-        if (guerrero.nivelActual() == administradorNiveles.numeroNivelActual()) {
+        if (personajePrincipal.nivelActual() == administradorNiveles.numeroNivelActual()) {
             self.reiniciarProgreso()
         }
     }
@@ -79,19 +79,31 @@ class GeneradorCraft inherits Generador {
     }
 }
 
-var generadorCrafteo = new GeneradorCraft()
+object generadorCrafteo {
 
-const espada2 = new ElementoCraft(imagenInventario = "invEspada2.png", image = "espada_lvl2.png")
-const collar2 = new ElementoCraft(imagenInventario = "invCollar2.png", image = "collar_lvl2.png")
-const botas2 = new ElementoCraft(imagenInventario = "invBotas2.png", image = "botas_lvl2.png")
-const lingote2 = new ElementoCraft(imagenInventario = "invLingote2.png", image = "lingote_lvl2.png")
+    var generador = null
 
-const espada3 = new ElementoCraft(imagenInventario = "invEspada3.png", image = "espada_lvl3.png")
-const armadura3 = new ElementoCraft(imagenInventario = "invArmadura3.png", image = "armadura_lvl3.png")
-const botas3 = new ElementoCraft(imagenInventario = "invBotas3.png", image = "botas_lvl3.png")
-const lingote3 = new ElementoCraft(imagenInventario = "invLingote3.png", image = "lingote_lvl3.png")
+    method generador(){
+        return generador
+    }
+    method crearGenerador(){
+        generador = new GeneradorCraft()
+    }
+    method generar(cantidad, enemigo){
+        generador.generar(cantidad, enemigo)
+    }
+    method reiniciar(){
+        generador.reiniciar()
+    }
+    method reiniciarProgreso(){
+        generador.reiniciarProgreso()
+    }
+}
+
+
 
 class ElementoCraft inherits Imagen{
+
     var property imagenInventario
 
     override method esAtravesable(){
@@ -108,12 +120,74 @@ class ElementoCraft inherits Imagen{
     }
 
     method generarEn(posicion){
-        var elementoCraf = new ElementoCraft(imagenInventario = self.imagenInventario(), image = self.image(), position = posicion)
-        game.addVisual(elementoCraf)
+        position = posicion
+        game.addVisual(self)
     }
-    
 }
 
+object elementosPrimerNivel {
+    
+    var elementoActual = null
+    const elementos    = []
+
+
+    method generarElemento(imagen){
+        elementoActual = new ElementoCraft(imagenInventario = imagen + ".png", image = imagen + "_" + 1 + ".png")
+        self.agregarElemento(elementoActual)
+    }
+
+    method agregarElemento(elemento){
+        elementos.add(elemento)
+    }
+
+    method borrar(){
+        elementos.forEach({ elemento => elementos.remove(elemento) })
+    }
+
+    method elementos(){
+        return elementos
+    }
+
+}
+
+object elementosSegundoNivel {
+    
+    var elementoActual = null
+    const elementos    = []
+
+
+    method generarElemento(imagen){
+        elementoActual = new ElementoCraft(imagenInventario = imagen + ".png", image = imagen + "_" + 2 + ".png")
+        self.agregarElemento(elementoActual)
+    }
+
+    method agregarElemento(elemento){
+        elementos.add(elemento)
+    }
+
+    method borrar(){
+        elementos.forEach({ elemento => elementos.remove(elemento) })
+    }
+
+    method elementos(){
+        return elementos
+    }
+
+}
+
+object inicializarElementos {
+
+    method iniciar(){
+        elementosPrimerNivel.generarElemento("invBotas2")
+        elementosPrimerNivel.generarElemento("invCollar2")
+        elementosPrimerNivel.generarElemento("invEspada2")
+        elementosPrimerNivel.generarElemento("invLingote2")
+        elementosSegundoNivel.generarElemento("invBotas3")
+        elementosSegundoNivel.generarElemento("invArmadura3")
+        elementosSegundoNivel.generarElemento("invEspada3")
+        elementosSegundoNivel.generarElemento("invLingote3")
+    }
+}
 
 class CasilleroInventario {
     var estaOcupado = false
@@ -154,39 +228,33 @@ class CasilleroInventario {
     }
 }
 
-var i1 = new CasilleroInventario()
-var i2 = new CasilleroInventario()
-var i3 = new CasilleroInventario()
-var i4 = new CasilleroInventario()
-
 object inventarios {
-    const casilleros = #{i1, i2, i3, i4}
 
     method agregarElementoCraft(elemento, personaje) {
         if (self.hayEspacio()) {
-            const inventarioLibre = casilleros.find({ casillero =>
+            const inventarioLibre = ii.inventarios().find({ casillero =>
                 not casillero.estaOcupado()
             })
             inventarioLibre.ocupado(elemento)
-            sonidoCrafteo.empezarMusica(1)
+            musicaOrcSlayer.sonidoCrafteo().empezarMusica(1)
             personaje.agregarElementoCraft(elemento)
         }
     }
 
     method hayEspacio() {
-        return casilleros.any({ casillero =>
+        return ii.inventarios().any({ casillero =>
             not casillero.estaOcupado()
         })
     }
 
     method desocuparTodos() {
-        casilleros.forEach({ casillero =>
+        ii.inventarios().forEach({ casillero =>
             casillero.desocupar()
         })
     }
 
     method reiniciar() {
-        casilleros.forEach({ casillero =>
+        ii.inventarios().forEach({ casillero =>
             casillero.reiniciar()
         })
     }
