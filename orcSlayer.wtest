@@ -9,9 +9,12 @@ import personajes.*
 import musica.*
 
 describe "El asesino de orcos tests" {
-
+  
   const estadosGuerreroTest = new EstadoGuerrero()
   const estadosGoblinTest = new EstadoGoblin()
+
+  const nivelGuerrero = new Nivel(nivel = 1, danio = 2)
+  const nivelGoblin = new Nivel(nivel = 1, danio = 1)
 
   const guerreroTest = new Guerrero(
     estados = estadosGuerreroTest,
@@ -47,8 +50,7 @@ describe "El asesino de orcos tests" {
 
   const manzanaTest = new Manzana(
     image = "manzana.png",
-    position = game.at(4, 4),
-    sonido = sonidoObjeto
+    position = game.at(4, 4)
   )
 
   const goblinTest = new Goblin(
@@ -61,20 +63,28 @@ describe "El asesino de orcos tests" {
 
   const pocionTest = new PocionGrande(
     image = "pocion_2.png",
-    position = game.at(4, 4),
-    sonido = sonidoPocion
+    position = game.at(4, 4)
   )
 
   test "Mover al guerrero a la derecha" {
     guerreroTest.mover(derecha)
+
     assert.equals(game.at(5, 4), guerreroTest.position())
+  }
+
+  method initialize(){
+    generadorDeManzanas.crearGenerador()
+    generadorDePociones.crearGenerador()
+    (0..3).forEach({ i =>
+        ii.crearVisual(game.at(11 + i, 10))
+    })
   }
 
   test "El guerrero recoge un elemento de crafteo" {
     espadaTest.chocar(guerreroTest)
 
     assert.that(
-      guerreroTest.elementosCrafts().contains(espadaTest)
+        guerreroTest.elementosCrafts().contains(espadaTest)
     )
   }
 
@@ -86,6 +96,7 @@ describe "El asesino de orcos tests" {
   }
 
   test "El guerrero no recupera vida si agarra una manzana en salud máxima" {
+    guerreroTest.reiniciar()
     manzanaTest.chocar(guerreroTest)
 
     assert.equals(6, guerreroTest.vida())
@@ -98,6 +109,7 @@ describe "El asesino de orcos tests" {
   }
 
   test "El guerrero no supera su salud máxima al consumir una poción" {
+    guerreroTest.reiniciar()
     guerreroTest.perderEnergia(1)
     pocionTest.chocar(guerreroTest)
 
@@ -105,6 +117,8 @@ describe "El asesino de orcos tests" {
   }
 
   test "El guerrero no puede transformarse si no tiene los cuatro elementos" {
+    guerreroTest.reiniciar()
+
     assert.notThat(guerreroTest.sePuedeTransformar())
   }
 
@@ -118,7 +132,7 @@ describe "El asesino de orcos tests" {
   }
 
   test "El guerrero no puede moverse mientras ataca" {
-    guerreroTest.atacar()
+    guerreroTest.cambiarEstado(guerreroTest.ataque())
 
     const posicionInicial = guerreroTest.position()
     guerreroTest.mover(derecha)
@@ -127,20 +141,22 @@ describe "El asesino de orcos tests" {
   }
 
   test "El guerrero puede agarrar una manzana cuando tiene poca vida" {
+    guerreroTest.reiniciar()
     guerreroTest.sumarVida(-1)
 
-    assert.equals(true, manzanaTest.puedeAgarrar(guerreroTest))
+    assert.that(manzanaTest.puedeAgarrar(guerreroTest))
   }
 
   test "El guerrero no puede agarrar una manzana cuando tiene la vida completa" {
     guerreroTest.reiniciar()
 
-    assert.equals(false, manzanaTest.puedeAgarrar(guerreroTest))
-  } 
+    assert.notThat(manzanaTest.puedeAgarrar(guerreroTest))
+  }
 
   test "El guerrero puede agarrar un objeto de craft cuando tiene la vida completa" {
+
     guerreroTest.reiniciar()
 
-    assert.equals(true, espadaTest.puedeAgarrar(guerreroTest))
+    assert.that(espadaTest.puedeAgarrar(guerreroTest))
   }
 }

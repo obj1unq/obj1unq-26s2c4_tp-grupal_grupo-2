@@ -1,27 +1,127 @@
+import mapa.*
 
 import wollok.game.*
 import inicializador.*
 import personajes.*
 import musica.*
 import administradorNiveles.*
+import cosasEntorno.*
+import vida.*
 
 
 // --------------------------------
 // ELEMENTOS VISUALES
 // --------------------------------
 
+
+
+
 class Menu {
   var property image
   var property position
 }
 
-const botonStart        = new Menu(image = "boton_start.png", position = game.at(5, 5))
-const botonControles    = new Menu(image = "boton_controles.png", position = game.at(5, 3))
-const fondoMenu         = new Menu(image = "fondo_menu.png", position = game.origin())
-const pantallaControles = new Menu(image = "pantalla_controles.png", position = game.origin())
-const pantallaGameOver = new Menu(image = "pantalla_game_over.png", position = game.origin())
-const fondoNivel2 = new Menu(image = "fondo2.jpg", position = game.origin())
-const fondoNivel3 = new Menu(image = "fondo3.jpg", position = game.origin())
+object botonStart {
+
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "boton_start.png", position = game.at(5, 5))
+  }
+}
+
+object botonControles {
+
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "boton_controles.png", position = game.at(5, 3))
+  }
+}
+
+object fondoMenu {
+
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "fondo_menu.png", position = game.origin())
+  }
+}
+
+object pantallaControles {
+
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "pantalla_controles.png", position = game.origin())
+  }
+}
+
+object pantallaGameOver {
+
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "pantalla_game_over.png", position = game.origin())
+  }
+}
+
+object fondoNivel2 {
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "fondo2.jpg", position = game.origin())
+  }
+}
+
+object fondoNivel3 {
+  var boton = null
+
+  method boton(){
+    return boton
+  }
+
+  method crear(){
+    boton = new Menu(image = "fondo3.jpg", position = game.origin())
+  }
+}
+
+object inicializarMenu{
+
+  method iniciar(){
+    botonStart.crear()
+    botonControles.crear()
+    fondoMenu.crear()
+    pantallaControles.crear()
+    pantallaGameOver.crear()
+    fondoNivel2.crear()
+    fondoNivel3.crear()
+  }
+}
 
 // --------------------------------
 // CLASE PADRE
@@ -42,6 +142,24 @@ class Pantalla {
 
   method salir() {}
 
+  method esMenuPrincipal(){
+    return false
+  }
+  method esControl(){
+    return false
+  }
+  method esJuego(){
+    return false
+  }
+  method esGameOver(){
+    return false
+  }
+  method esSecuenciaImagen(){
+    return false
+  }
+  method esSecuenciaImagenFinal(){
+    return false
+  }
 }
 // --------------------------------
 // SECUENCIA DE IMAGENES
@@ -60,8 +178,8 @@ class SecuenciaImagen inherits Pantalla {
     var imagenActual = null
 
     override method mostrar() {
-        musica.empezarMusica(1)
-        self.mostrarImagen()
+      musica.empezarMusica(1)
+      self.mostrarImagen()
     }
 
     method mostrarImagen() {
@@ -94,27 +212,29 @@ class SecuenciaImagen inherits Pantalla {
       self.mostrarImagen()
     }
 
-    method siguienteNivel(){
+    method siguienteNivel() {
       imagenInicial = 1
       if (puedeAvanzarNivel) {
-        administradorNiveles.avanzarNivel()
+          administradorNiveles.avanzarNivel()
       }
-      menu.cambiarPantalla(juego)
-    }
-
-
+      menu.cambiarPantalla(pantallasJuego.juego())
+      }
     override method ocultar() {
-        musica.pararMusica()
+      musica.pararMusica()
 
-        if (imagenActual != null) {
-            game.removeVisual(imagenActual)
-            imagenActual = null
-        }
+      if (imagenActual != null) {
+        game.removeVisual(imagenActual)
+        imagenActual = null
+      }
     }
 
     override method volver() {}
     override method abrirControles() {}
     override method detectarMuerte() {}
+
+    override method esSecuenciaImagen(){
+      return true
+  }
 }
 
 class SecuenciaImagenFinal inherits SecuenciaImagen {
@@ -129,6 +249,12 @@ class SecuenciaImagenFinal inherits SecuenciaImagen {
           game.stop()
       }
   }
+  override method esSecuenciaImagen(){
+      return false
+  }
+  override method esSecuenciaImagenFinal(){
+    return true
+  }
 }
 
 // --------------------------------
@@ -138,29 +264,33 @@ class SecuenciaImagenFinal inherits SecuenciaImagen {
 class MenuPrincipal inherits Pantalla {
 
   override method mostrar() {
-    game.addVisual(fondoMenu)
-    game.addVisual(botonStart)
-    game.addVisual(botonControles)
+    game.addVisual(fondoMenu.boton())
+    game.addVisual(botonStart.boton())
+    game.addVisual(botonControles.boton())
   }
 
   override method ocultar() {
-    game.removeVisual(fondoMenu)
-    game.removeVisual(botonStart)
-    game.removeVisual(botonControles)
+    game.removeVisual(fondoMenu.boton())
+    game.removeVisual(botonStart.boton())
+    game.removeVisual(botonControles.boton())
   }
 
   override method confirmar() {
-    musicaMenu.pararMusica()
-    menu.cambiarPantalla(imagenes1)
+    musicaOrcSlayer.musicaMenu().pararMusica()
+    menu.cambiarPantalla(secuenciaImagenes.imagenes().get(0))
   }
 
   override method abrirControles() {
-    menu.cambiarPantalla(controles)
+    menu.cambiarPantalla(pantallasJuego.controles())
   }
 
   override method volver() {}
 
   override method detectarMuerte() {}
+
+  override method esMenuPrincipal(){
+    return true
+  }
 
 }
 
@@ -172,11 +302,11 @@ class MenuPrincipal inherits Pantalla {
 class Control inherits Pantalla {
 
   override method mostrar() {
-    game.addVisual(pantallaControles)
+    game.addVisual(pantallaControles.boton())
   }
 
   override method ocultar() {
-    game.removeVisual(pantallaControles)
+    game.removeVisual(pantallaControles.boton())
   }
 
   override method confirmar() {
@@ -184,12 +314,16 @@ class Control inherits Pantalla {
   }
 
   override method volver() {
-    menu.cambiarPantalla(menuPrincipal)
+    menu.cambiarPantalla(pantallasJuego.menuPrincipal())
   }
 
   override method abrirControles() {}
 
   override method detectarMuerte() {}
+
+  override method esControl(){
+    return true
+  }
 
 }
 
@@ -220,10 +354,14 @@ class Juego inherits Pantalla {
   override method abrirControles() {}
 
   override method detectarMuerte() {
-    if (guerrero.estaMuerto()) {
-      musicaGameOver.empezarMusica(1)
-      menu.cambiarPantalla(gameOver)
+    if (personajePrincipal.estaMuerto()) {
+      musicaOrcSlayer.musicaGameOver().empezarMusica(1)
+      menu.cambiarPantalla(pantallasJuego.gameOver())
     }
+  }
+
+  override method esJuego(){
+    return true
   }
 
 }
@@ -236,17 +374,17 @@ class Juego inherits Pantalla {
 class GameOver inherits Pantalla {
 
   override method mostrar() {
-    game.addVisual(pantallaGameOver)
+    game.addVisual(pantallaGameOver.boton())
   }
 
   override method ocultar() {
-    game.removeVisual(pantallaGameOver)
+    game.removeVisual(pantallaGameOver.boton())
   }
 
   override method confirmar() {
-    musicaGameOver.pararMusica()
+    musicaOrcSlayer.musicaGameOver().pararMusica()
     inicializador.reiniciarNivelActual()
-    menu.cambiarPantalla(juego)
+    menu.cambiarPantalla(pantallasJuego.juego())
   }
 
   override method volver() {}
@@ -256,10 +394,13 @@ class GameOver inherits Pantalla {
   override method detectarMuerte() {}
 
   override method salir() {
-    musicaGameOver.pararMusica()
+    musicaOrcSlayer.musicaGameOver().pararMusica()
     game.stop()
   }
 
+  override method esGameOver(){
+    return true
+  }
 }
 
 
@@ -267,20 +408,106 @@ class GameOver inherits Pantalla {
 // OBJETOS CONCRETOS
 // --------------------------------
 
-const menuPrincipal = new MenuPrincipal()
-const controles     = new Control()
-const juego         = new Juego()
-const gameOver      = new GameOver()
+object pantallasJuego {
+  var pantalla = null
+  const pantallas = []
 
-const imagenes1 = new SecuenciaImagen(cantImagenes = 13, musica = musicaImagen1, prefijoImagen = "imagen_1_", puedeAvanzarNivel = false)
+  method pantallas(){
+    return pantallas
+  }
+  method crearMenuPrincipal(){
+    pantalla = new MenuPrincipal()
+    pantallas.add(pantalla)
+  }
+  method crearControles(){
+    pantalla = new Control()
+    pantallas.add(pantalla)
+  }
+  method crearJuego(){
+    pantalla = new Juego()
+    pantallas.add(pantalla)
+  }
+  method crearGameOver(){
+    pantalla = new GameOver()
+    pantallas.add(pantalla)
+  }
+  method menuPrincipal(){
+    return pantallas.find({ pantalla => pantalla.esMenuPrincipal() })
+  }
+  method controles(){
+    return pantallas.find({ pantalla => pantalla.esControl() })
+  }
+  method juego(){
+    return pantallas.find({ pantalla => pantalla.esJuego() })
+  }
+  method gameOver(){
+    return pantallas.find({ pantalla => pantalla.esGameOver() })
+  }
+}
 
-const imagenes2 = new SecuenciaImagen(cantImagenes = 13, musica = musicaImagen2, prefijoImagen = "imagen_2_", puedeAvanzarNivel = true)
+object inicializarPantallas {
 
-const imagenes3 = new SecuenciaImagen(cantImagenes = 21, musica = musicaImagen3, prefijoImagen = "imagen_3_", puedeAvanzarNivel = true)
+  method iniciar(){
+    pantallasJuego.crearMenuPrincipal()
+    pantallasJuego.crearControles()
+    pantallasJuego.crearJuego()
+    pantallasJuego.crearGameOver()
+  }
+}
 
-const imagenes4 = new SecuenciaImagenFinal(cantImagenes = 7, musica = musicaGanador, prefijoImagen = "imagen_4_", puedeAvanzarNivel = false)
 
-const secuencias = [imagenes1, imagenes2, imagenes3, imagenes4]
+object secuenciaImagenes {
+
+  var imagenActual = null
+  const imagenes   = []
+
+  method imagenes(){
+    return imagenes
+  }
+  method crearImagen(cantidad, musicaImagen, prefijo, puedeAvanzar){
+    imagenActual = new SecuenciaImagen(cantImagenes = cantidad, musica = musicaImagen, prefijoImagen = prefijo, puedeAvanzarNivel = puedeAvanzar)
+    self.agregarSecuencia(imagenActual)
+  }
+
+  method agregarSecuencia(imagen){
+    imagenes.add(imagen)
+  }
+
+  method imagenFinal(){
+    return imagenes.last()
+  }
+
+  method secuenciaDeNivel(nivel){
+    return imagenes.get(nivel)
+  }
+}
+
+object secuenciaImagenesFinal {
+
+  var imagenFinal = null
+
+  method crearImagen(cantidad, musicaImagen, prefijo, puedeAvanzar){
+    imagenFinal = new SecuenciaImagenFinal(cantImagenes = cantidad, musica = musicaImagen, prefijoImagen = prefijo, puedeAvanzarNivel = puedeAvanzar)
+  }
+
+  method imagenFinal(){
+    return imagenFinal
+  }
+
+
+}
+
+object inicializarImagenes {
+
+  method iniciar(){
+    secuenciaImagenes.crearImagen(13, musicaOrcSlayer.musicaImagen1(), "imagen_1_", false)
+    secuenciaImagenes.crearImagen(13, musicaOrcSlayer.musicaImagen2(), "imagen_2_", true)
+    secuenciaImagenes.crearImagen(21, musicaOrcSlayer.musicaImagen3(), "imagen_3_", true)
+    secuenciaImagenesFinal.crearImagen(7, musicaOrcSlayer.musicaGanador(), "imagen_4_", false)
+    secuenciaImagenes.agregarSecuencia(secuenciaImagenesFinal.imagenFinal())
+  }
+}
+
 
 // --------------------------------
 // GESTOR DE PANTALLAS
@@ -288,7 +515,7 @@ const secuencias = [imagenes1, imagenes2, imagenes3, imagenes4]
 
 object menu {
 
-  var pantallaActual = menuPrincipal
+  var pantallaActual = null
   var fondoNivelActual = null
   const detectarGameOver = game.tick(1300, { self.detectarMuerte() }, false)
 
@@ -298,10 +525,11 @@ object menu {
     game.cellSize(50)
     game.title("Orc Slayer")
 
-    inicializador.configurarControles()
+    inicializador.inicializarElementosDelJuego()
+    
+    pantallaActual = pantallasJuego.menuPrincipal()
 
-
-    musicaMenu.empezarMusica(1)
+    musicaOrcSlayer.musicaMenu().empezarMusica(1)
 
     pantallaActual.mostrar()
 
@@ -345,10 +573,10 @@ object menu {
       game.removeVisual(fondoNivelActual)
     }
     if (numeroNivel == 2) {
-      fondoNivelActual = fondoNivel2
+      fondoNivelActual = fondoNivel2.boton()
       game.addVisual(fondoNivelActual)
     } else {
-      fondoNivelActual = fondoNivel3
+      fondoNivelActual = fondoNivel3.boton()
       game.addVisual(fondoNivelActual)
       }
     }

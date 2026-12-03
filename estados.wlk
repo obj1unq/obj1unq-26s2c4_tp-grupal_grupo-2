@@ -120,7 +120,7 @@ class Transformacion inherits Estado {
     }
 
     method subirNivel(personaje, nivelActual){
-        var nuevoNivel = new Nivel(nivel = nivelActual.nivel() + 1, danio = nivelActual.danio() + 1)
+        const nuevoNivel = new Nivel(nivel = nivelActual.nivel() + 1, danio = nivelActual.danio() + 1)
         personaje.subirNivel(nuevoNivel)
     }
 }

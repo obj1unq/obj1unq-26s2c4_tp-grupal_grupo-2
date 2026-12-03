@@ -12,11 +12,11 @@ class Nivel {
     const property fondo
     const property musica
     const property elementosDeTransformacion
-    const generadorEnemigos
+    const generadorEnemigos 
     var visuals = []
 
     method empezarMusica(volumen) {
-        musica.empezarMusica(volumen)
+        musica.empezarMusica(1)
     }
 
     method pararMusica() {
@@ -49,7 +49,7 @@ class Nivel {
         game.addVisual(fondo)
         visuals.forEach({ visual => game.addVisual(visual) })
 
-        cc.completarCorazones(guerrero.maxSaludDeNivel())
+        cc.completarCorazones(personajePrincipal.maxSaludDeNivel())
 
         gg.redibujar()
         generadorEnemigos.crearIndicadores()
@@ -72,7 +72,7 @@ class Nivel {
     }
 
     method generarEnemigos() {
-        generadorEnemigos.generar(0, guerrero)
+        generadorEnemigos.generar(0, personajePrincipal.heroe())
     }
 
     method avanzarAnimacionesEnemigos() {
@@ -84,7 +84,8 @@ class Nivel {
     }
 
     method esSiguienteNivel() {
-        return generadorEnemigos.puedeAvanzarNivel() && administradorNiveles.haySiguienteNivel()
+        return administradorNiveles.haySiguienteNivel() &&
+            generadorEnemigos.puedeAvanzarNivel()
     }
     method reiniciarGeneradorActual(){
         generadorEnemigos.reiniciar()
@@ -104,50 +105,6 @@ class Nivel {
 }
 
 
-const nivel1 = new Nivel(
-    mapa = [
-        [aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa],
-        [aa,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,aa],
-        [aa,pv,p2,__,__,p3,__,__,__,aa,__,__,p1,pv,aa],
-        [aa,pv,__,__,__,__,__,p2,__,__,__,__,__,pv,aa],
-        [aa,pv,p3,__,__,gg,__,__,__,__,__,aa,__,pv,aa],
-        [aa,pv,__,__,aa,__,__,__,__,__,__,__,__,pv,aa],
-        [aa,pv,__,__,__,__,__,__,__,aa,__,__,p2,pv,aa],
-        [aa,pv,p1,__,__,__,__,p1,__,__,aa,__,__,pv,aa],
-        [aa,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,aa],
-        [aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa],
-        [ll,cc,cc,cc,cc,cc,cc,__,__,__,__,i1,i2,i3,i4]
-    ].reverse(), fondo = new Menu(image = "fondo1.jpg", position = game.origin()), musica = musicaNivel1, elementosDeTransformacion = [collar2, botas2, lingote2, espada2], generadorEnemigos = generadorGoblins1)
-
-const nivel2 = new Nivel(
-    mapa = [
-        [at,at,at,at,at,at,at,at,at,at,at,at,at,at,at],
-        [at,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,at],
-        [at,pv,p4,__,__,pv,__,__,p5,pv,__,__,p6,pv,at],
-        [at,pv,__,__,pv,pv,__,pv,__,__,pv,__,__,pv,at],
-        [at,pv,p5,__,__,gg,__,p4,__,pv,__,__,p6,pv,at],
-        [at,pv,__,pv,__,__,pv,__,__,__,__,pv,__,pv,at],
-        [at,pv,__,__,p6,pv,__,__,p5,__,__,__,__,pv,at],
-        [at,pv,p4,__,__,__,pv,__,__,pv,p6,__,__,pv,at],
-        [at,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,at],
-        [at,at,at,at,at,at,at,at,at,at,at,at,at,at,at],
-        [ll,cc,cc,cc,cc,cc,cc,cc,cc,__,__,i1,i2,i3,i4]
-    ].reverse(), fondo = new Menu(image = "fondo2.jpg", position = game.origin()), musica = musicaNivel2, elementosDeTransformacion = [botas3, armadura3, lingote3, espada3], generadorEnemigos = generadorGoblins2)
-
-const nivel3 = new Nivel(
-    mapa = [
-        [an,an,__,__,__,__,__,__,__,__,__,__,an,an,an],
-        [an,__,p8,__,__,__,__,__,__,pv,__,__,__,__,an],
-        [an,pv,__,__,__,__,cj,__,__,__,__,p7,__,__,an],
-        [an,__,__,__,__,fj,pv,jb,__,__,__,__,__,__,an],
-        [an,__,__,p7,__,__,__,__,__,pv,__,__,__,pv,an],
-        [an,__,__,__,__,__,__,__,__,__,__,__,__,__,an],
-        [an,pv,__,__,__,__,pv,__,__,__,__,p9,__,__,an],
-        [an,__,__,p9,__,__,__,__,__,pv,__,__,__,__,an],
-        [an,__,__,__,__,__,__,__,__,__,__,__,p7,__,an],
-        [an,__,__,pv,__,__,p8,gg,p8,__,__,__,__,pv,an],
-        [ll,cc,cc,cc,cc,cc,cc,cc,cc,cc,cc,i1,i2,i3,i4]
-    ].reverse(), fondo = new Menu(image = "fondo3.jpg", position = game.origin()), musica = musicaNivel3, elementosDeTransformacion = [], generadorEnemigos = generadorJefe)
 
 object aa {
     method crearVisual(position) {
@@ -163,12 +120,12 @@ object __ {
 
 object gg {
     method crearVisual(position) {
-        guerrero.position(position)
+        personajePrincipal.heroe().position(position)
         return null
     }
 
     method redibujar() {
-        guerrero.redibujar()
+        personajePrincipal.redibujar()
     }
 }
 
@@ -304,9 +261,9 @@ object at {
 
 object jb {
     method crearVisual(position) {
-        jefeGoblin.position(position)
-        generadorJefe.generar(0, guerrero)
-        return jefeGoblin
+        jefeOrco.jefe().position(position)
+        iniciarJefe.generar(0, personajePrincipal.heroe())
+        return jefeOrco.jefe()
     }
 }  
 
@@ -325,5 +282,84 @@ object cj {
 object fj {
     method crearVisual(position) {
         return new Fogata(image = "fogata.png", position = position)
+    }
+}
+
+object ii {
+
+    var inventarioActual = null
+    const inventarios    = []
+
+    method crearVisual(position) {
+        inventarioActual = new CasilleroInventario(posicion = position)
+        inventarios.add(inventarioActual)
+        return inventarioActual.crearVisual(position)
+    }
+    method inventarios(){
+        return inventarios
+    }
+}
+
+object mapas {
+
+    var nivelActual = null
+    const mapasCreados = []
+
+    method mapasCreados(){
+        return mapasCreados
+    }
+
+    method crearMapa(_mapa, _fondo, _musica, _elementosDeTransformacion, _generadorEnemigos){
+        nivelActual = new Nivel(mapa = _mapa, fondo = _fondo, musica = _musica, elementosDeTransformacion = _elementosDeTransformacion, generadorEnemigos = _generadorEnemigos)
+        self.agregarMapa(nivelActual)
+    }
+
+    method agregarMapa(mapa){
+        mapasCreados.add(mapa)
+    }
+}
+
+
+object inicializarMapas{
+    method iniciar(){
+        mapas.crearMapa([
+        [aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa],
+        [aa,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,aa],
+        [aa,pv,p2,__,__,p3,__,__,__,aa,__,__,p1,pv,aa],
+        [aa,pv,__,__,__,__,__,p2,__,__,__,__,__,pv,aa],
+        [aa,pv,p3,__,__,gg,__,__,__,__,__,aa,__,pv,aa],
+        [aa,pv,__,__,aa,__,__,__,__,__,__,__,__,pv,aa],
+        [aa,pv,__,__,__,__,__,__,__,aa,__,__,p2,pv,aa],
+        [aa,pv,p1,__,__,__,__,p1,__,__,aa,__,__,pv,aa],
+        [aa,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,aa],
+        [aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa,aa],
+        [ll,cc,cc,cc,cc,cc,cc,__,__,__,__,ii,ii,ii,ii]
+    ].reverse(), new Menu(image = "fondo1.jpg", position = game.origin()), musicaOrcSlayer.musicaNivel1(), elementosPrimerNivel.elementos(), generadoresEnemigos.generadores().get(0))
+        mapas.crearMapa([
+        [at,at,at,at,at,at,at,at,at,at,at,at,at,at,at],
+        [at,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,at],
+        [at,pv,p4,__,__,pv,__,__,p5,pv,__,__,p6,pv,at],
+        [at,pv,__,__,pv,pv,__,pv,__,__,pv,__,__,pv,at],
+        [at,pv,p5,__,__,gg,__,p4,__,pv,__,__,p6,pv,at],
+        [at,pv,__,pv,__,__,pv,__,__,__,__,pv,__,pv,at],
+        [at,pv,__,__,p6,pv,__,__,p5,__,__,__,__,pv,at],
+        [at,pv,p4,__,__,__,pv,__,__,pv,p6,__,__,pv,at],
+        [at,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,pv,at],
+        [at,at,at,at,at,at,at,at,at,at,at,at,at,at,at],
+        [ll,cc,cc,cc,cc,cc,cc,cc,cc,__,__,ii,ii,ii,ii]
+    ].reverse(), new Menu(image = "fondo2.jpg", position = game.origin()), musicaOrcSlayer.musicaNivel2(), elementosSegundoNivel.elementos(), generadoresEnemigos.generadores().get(1))
+        mapas.crearMapa([
+        [an,an,__,__,__,__,__,__,__,__,__,__,an,an,an],
+        [an,__,p8,__,__,__,__,__,__,pv,__,__,__,__,an],
+        [an,pv,__,__,__,__,cj,__,__,__,__,p7,__,__,an],
+        [an,__,__,__,__,fj,pv,jb,__,__,__,__,__,__,an],
+        [an,__,__,p7,__,__,__,__,__,pv,__,__,__,pv,an],
+        [an,__,__,__,__,__,__,__,__,__,__,__,__,__,an],
+        [an,pv,__,__,__,__,pv,__,__,__,__,p9,__,__,an],
+        [an,__,__,p9,__,__,__,__,__,pv,__,__,__,__,an],
+        [an,__,__,__,__,__,__,__,__,__,__,__,p7,__,an],
+        [an,__,__,pv,__,__,p8,gg,p8,__,__,__,__,pv,an],
+        [ll,cc,cc,cc,cc,cc,cc,cc,cc,cc,cc,ii,ii,ii,ii]
+    ].reverse(), new Menu(image = "fondo3.jpg", position = game.origin()), musicaOrcSlayer.musicaNivel3(), [], iniciarJefe.generador())
     }
 }

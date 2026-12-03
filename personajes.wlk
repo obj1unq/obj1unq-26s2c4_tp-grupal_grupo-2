@@ -95,8 +95,8 @@ class Personaje {
 
   method atacar() {
     if (estado.puedeAtacar()) {
-        self.accionar(self.ataque(), nivel)
-        musicaEspadaHeroe.empezarMusica(1)
+      self.accionar(self.ataque(), nivel)
+      musicaOrcSlayer.musicaEspadaHeroe().empezarMusica(1)
     }
   }
 
@@ -175,7 +175,7 @@ class Guerrero inherits Personaje {
 
   method transformar() {
     if(self.sePuedeTransformar()){
-      subidaDeNivel.empezarMusica(1)
+      musicaOrcSlayer.subidaDeNivel().empezarMusica(1)
       self.accionar(self.transformacion(), nivel)
     }
   }
@@ -214,7 +214,8 @@ class Guerrero inherits Personaje {
 }
 
 class Goblin inherits Personaje {
-  const enemigo = guerrero
+
+  const enemigo = personajePrincipal.heroe()
 
   override method mover(direccion) {
     super(direccion)
@@ -235,8 +236,8 @@ class Goblin inherits Personaje {
   override method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaOrco.empezarMusica(0.25)
-        sonidoHeroeDolor.empezarMusica(1)
+        musicaOrcSlayer.musicaEspadaOrco().empezarMusica(0.25)
+        musicaOrcSlayer.sonidoHeroeDolor().empezarMusica(1)
     }
   }
 
@@ -248,7 +249,7 @@ class Goblin inherits Personaje {
   override method validarMuerte(){
     if(self.estaMuerto()){
       self.accionar(self.muerte(), nivel)
-      sonidoMuerteOrco.empezarMusica(1)
+      musicaOrcSlayer.sonidoMuerteOrco().empezarMusica(1)
     }
   }
 
@@ -261,13 +262,13 @@ class Goblin inherits Personaje {
 }
 
 class JefeGoblin inherits Goblin {
-
+  var direccionTeletransporte = null
   var pasos = 0
 
   override method mover(direccion){
     if(self.sePuedeTeletransportar()){
-      var direccionTeletransporte = pv.posicionRandom()
-      musicaTeleport.empezarMusica(0.75)
+      direccionTeletransporte = pv.posicionRandom()
+      musicaOrcSlayer.musicaTeleport().empezarMusica(0.75)
       position = direccionTeletransporte
       pasos = 0
     }
@@ -292,8 +293,8 @@ class JefeGoblin inherits Goblin {
   override method atacar() {
     if (estado.puedeAtacar()) {
         self.accionar(self.ataque(), nivel)
-        musicaEspadaReyOrco.empezarMusica(0.75)
-        sonidoHeroeDolor.empezarMusica(1)
+        musicaOrcSlayer.musicaEspadaReyOrco().empezarMusica(0.75)
+        musicaOrcSlayer.sonidoHeroeDolor().empezarMusica(1)
     }
   }
 
@@ -309,7 +310,7 @@ class SegmentoVidaJefe {
     const property indice
 
     method image() {
-        if (jefeGoblin.vida() >= indice * 4) {
+        if (jefeOrco.vida() >= indice * 4) {
             return "segmento_vida_jefe_lleno.png"
         }
         return "segmento_vida_jefe_vacio.png"
@@ -350,7 +351,7 @@ object barraVidaJefe {
     }
 
     method actualizarPosicion() {
-        var xInicial = jefeGoblin.position().x() - 5
+        var xInicial = jefeOrco.position().x() - 5
 
         if (xInicial < 0) {
             xInicial = 0
@@ -360,7 +361,7 @@ object barraVidaJefe {
             xInicial = 5
         }
 
-        const yBarra = jefeGoblin.position().down(1).y()
+        const yBarra = jefeOrco.position().down(1).y()
 
         segmentos.forEach({ segmento =>
             game.removeVisual(segmento)
@@ -390,15 +391,16 @@ class GeneradorGoblins inherits Generador {
   const cantMax = 2
   const nivelActual
   const capacidadActual
+  var posicionRandom = null
 
   override method generar(cantidad, personaje) {
       if (cantidadMuertes < capacidadActual and cantidadEnMapa < cantMax) {
-          var posicion = pv.posicionRandom()
+          posicionRandom = pv.posicionRandom()
           const estadosGoblin = new EstadoGoblin()
           const nuevoGoblin = new Goblin(
               estados = estadosGoblin,
               estado = estadosGoblin.normal(),
-              position = posicion,
+              position = posicionRandom,
               personaje = "goblin",
               nivel = nivelActual
           )
@@ -431,7 +433,7 @@ class GeneradorGoblins inherits Generador {
   }
   override method puedeAvanzarNivel() {
       return cantidadMuertes >= capacidadActual &&
-          guerrero.nivelActual() >= administradorNiveles.numeroNivelActual() + 1
+          personajePrincipal.nivelActual() >= administradorNiveles.numeroNivelActual() + 1
   }
   override method terminoNivel() {
       return self.puedeAvanzarNivel()
@@ -490,20 +492,168 @@ class GeneradorJefe inherits Generador {
   }
 }
 
-var generadorGoblins1 = new GeneradorGoblins(nivelActual = nivelGoblin, capacidadActual = 20)
-var generadorGoblins2 = new GeneradorGoblins(nivelActual = nivelGoblinCueva, capacidadActual = 10)
-var generadorJefe = new GeneradorJefe(jefe = jefeGoblin)
+object generadoresEnemigos {
+  var generadorActual = null
+  const generadores = []
 
-var estadosGuerrero = new EstadoGuerrero()
+  method generadores(){
+    return generadores
+  }
+  
+  method crearGenerador(nivel, cantidad){
+    generadorActual = new GeneradorGoblins(nivelActual = nivel, capacidadActual = cantidad)
+    generadores.add(generadorActual)
+  }
 
-var guerrero = new Guerrero(estados = estadosGuerrero, estado = estadosGuerrero.normal(), position = game.origin(), personaje = "guerrero", nivel = nivelGuerrero)
 
-var estadosJefeGoblin = new EstadoJefeGoblin()
+  method borrar(){
+    generadores.remove(generadores.first())
+  }
+}
 
-var jefeGoblin = new JefeGoblin(
-    estados = estadosJefeGoblin,
-    estado = estadosJefeGoblin.normal(),
-    position = game.origin(),
-    personaje = "goblin",
-    nivel = nivelGoblinJefe
-)
+
+//var generadorGoblins1 = new GeneradorGoblins(nivelActual = nivelGoblin, capacidadActual = 20)
+//var generadorGoblins2 = new GeneradorGoblins(nivelActual = nivelGoblinCueva, capacidadActual = 10)
+//var generadorJefe = new GeneradorJefe(jefe = jefeGoblin)
+
+object estadosHeroe {
+  var estados = null
+
+  method estados(){
+    return estados  }
+
+  method crearEstados(){
+    estados = new EstadoGuerrero()
+  }
+  method normal(){
+    return estados.normal()
+  }
+}
+
+//var estadosGuerrero = new EstadoGuerrero()
+
+object personajePrincipal {
+
+  var heroe = null
+
+  method crearHeroe(){
+    estadosHeroe.crearEstados()
+    crearNivelesHeroe.crearNiveles()
+    heroe = new Guerrero(estados = estadosHeroe.estados(), estado = estadosHeroe.normal(), position = game.origin(), personaje = "guerrero", nivel = nivelesHeroe.nivel())
+  }
+
+  method heroe(){
+    return heroe
+  }
+
+  method vida(){
+    return heroe.vida()
+  }
+  method nivelActual(){
+    return heroe.nivelActual()
+  }
+
+  method estaMuerto(){
+    return heroe.estaMuerto()
+  }
+
+  method maxSaludDeNivel(){
+    return heroe.maxSaludDeNivel()
+  }
+  method estado(){
+    return heroe.estado()
+  }
+  method reiniciar(){
+    heroe.reiniciar()
+  }
+  method interactuar(){
+    heroe.interactuar()
+  }
+  method transformar(){
+    heroe.transformar()
+  }
+  method mover(direccion){
+    heroe.mover(direccion)
+  }
+  method atacar(){
+    heroe.atacar()
+  }
+  method redibujar(){
+    heroe.redibujar()
+  }
+}
+
+//var guerrero = new Guerrero(estados = estadosGuerrero, estado = estadosGuerrero.normal(), position = game.origin(), personaje = "guerrero", nivel = nivelGuerrero)
+
+object estadosJefeGoblin {
+
+  var estados = null
+
+  method crearEstados(){
+    estados = new EstadoJefeGoblin()
+  }
+
+  method estados() {
+    return estados
+  }
+
+  method normal(){
+    return estados.normal()
+  }
+}
+
+object jefeOrco {
+
+  var jefe = null
+
+  method crearJefe(){
+    estadosJefeGoblin.crearEstados()
+    nivelJefe.crearNivel()
+    jefe = new JefeGoblin(estados = estadosJefeGoblin.estados(), estado = estadosJefeGoblin.normal(), position = game.origin(), personaje = "goblin", nivel = nivelJefe.nivel())
+  }
+
+  method jefe(){
+    return jefe
+  }
+
+  method vida(){
+    return jefe.vida()
+  }
+  method position(){
+    return jefe.position()
+  }
+}
+
+object iniciarJefe {
+
+  var generador = null
+
+  method iniciar(){
+    generador = new GeneradorJefe(jefe = jefeOrco.jefe())
+  }
+  method generador(){
+    return generador
+  }
+  method generar(cantidad, personaje){
+    generador.generar(cantidad, personaje)
+  }
+}
+
+object inicializarPersonajes {
+
+  method iniciar(){
+    personajePrincipal.crearHeroe()
+    instanciarNivelesOrcos.crearNiveles()
+    jefeOrco.crearJefe()
+    iniciarJefe.iniciar()
+  }
+}
+
+object iniciarGeneradores {
+
+  method iniciar(){
+    generadoresEnemigos.crearGenerador(nivelesOrcos.nivelActual(), 20)
+    nivelesOrcos.borrar()
+    generadoresEnemigos.crearGenerador(nivelesOrcos.nivelActual(), 10)
+  }
+}
